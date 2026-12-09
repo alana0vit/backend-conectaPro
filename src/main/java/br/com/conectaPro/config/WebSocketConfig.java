@@ -1,12 +1,10 @@
 package br.com.conectaPro.config;
 
 import br.com.conectaPro.security.StompAuthChannelInterceptor;
-import lombok.RequiredArgsConstructor;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.ChannelRegistration;
@@ -57,9 +55,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
       origins.add("https://*.ngrok-free.dev");
       origins.add("https://*.ngrok-free.app");
     }
-    registry
-        .addEndpoint("/ws")
-        .setAllowedOriginPatterns(origins.toArray(new String[0]));
+    registry.addEndpoint("/ws").setAllowedOriginPatterns(origins.toArray(new String[0]));
   }
 
   @Override
