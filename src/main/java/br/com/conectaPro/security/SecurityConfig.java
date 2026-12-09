@@ -39,7 +39,10 @@ public class SecurityConfig {
   @Value("${app.cors.allowed-origins:}")
   private String extraOrigins;
 
-  /** Libera http://localhost:* e http://127.0.0.1:* (desenvolvimento). Desligar em produção. */
+  /**
+   * Libera http://localhost:* e http://127.0.0.1:* (desenvolvimento). Desligar em
+   * produção.
+   */
   @Value("${app.cors.allow-localhost:true}")
   private boolean allowLocalhost;
 
@@ -48,40 +51,39 @@ public class SecurityConfig {
     http.csrf(AbstractHttpConfigurer::disable)
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
         .authorizeHttpRequests(
-            auth ->
-                auth
-                    // Rotas públicas: login, cadastro e recuperação de senha
-                    .requestMatchers("/auth/**")
-                    .permitAll()
-                    .requestMatchers("/api/user")
-                    .permitAll() // POST criar usuário
-                    .requestMatchers("/ws/**")
-                    .permitAll() // handshake do WebSocket; o JWT é validado no frame STOMP CONNECT
-                    .requestMatchers(HttpMethod.GET, "/api/category", "/api/category/**")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/subscriptions/plans")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/chat")
-                    .permitAll() // chatbot público (protegido por limite de uso por IP)
-                    .requestMatchers(HttpMethod.GET, "/api/images/**")
-                    .permitAll() // servir imagens (foto do usuário / imagens da demanda)
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/payments/*/fake-checkout") // tela de checkout simulada
-                    .permitAll()
-                    .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/payments/*/aprovar",
-                        "/api/payments/*/recusar") // ações do checkout simulado / futuro webhook
-                    .permitAll()
-                    .requestMatchers(
-                        "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/api-docs/**")
-                    .permitAll()
-                    // sem isso, erros 400/404/500 viram 403 para quem não tem token
-                    .requestMatchers("/error")
-                    .permitAll()
-                    .anyRequest()
-                    .authenticated())
+            auth -> auth
+                // Rotas públicas: login, cadastro e recuperação de senha
+                .requestMatchers("/auth/**")
+                .permitAll()
+                .requestMatchers("/api/user")
+                .permitAll() // POST criar usuário
+                .requestMatchers("/ws/**")
+                .permitAll() // handshake do WebSocket; o JWT é validado no frame STOMP CONNECT
+                .requestMatchers(HttpMethod.GET, "/api/category", "/api/category/**")
+                .permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/subscriptions/plans")
+                .permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/chat")
+                .permitAll() // chatbot público (protegido por limite de uso por IP)
+                .requestMatchers(HttpMethod.GET, "/api/images/**")
+                .permitAll() // servir imagens (foto do usuário / imagens da demanda)
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/payments/*/fake-checkout") // tela de checkout simulada
+                .permitAll()
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/payments/*/aprovar",
+                    "/api/payments/*/recusar") // ações do checkout simulado / futuro webhook
+                .permitAll()
+                .requestMatchers(
+                    "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/api-docs/**")
+                .permitAll()
+                // sem isso, erros 400/404/500 viram 403 para quem não tem token
+                .requestMatchers("/error")
+                .permitAll()
+                .anyRequest()
+                .authenticated())
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authenticationProvider(authenticationProvider())
@@ -102,7 +104,7 @@ public class SecurityConfig {
         .map(String::trim)
         .filter(o -> !o.isEmpty())
         .forEach(origins::add);
-   if (allowLocalhost) {
+    if (allowLocalhost) {
       origins.add("http://localhost:*");
       origins.add("http://127.0.0.1:*");
       origins.add("https://*.ngrok-free.dev");
