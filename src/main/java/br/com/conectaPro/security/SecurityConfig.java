@@ -102,9 +102,11 @@ public class SecurityConfig {
         .map(String::trim)
         .filter(o -> !o.isEmpty())
         .forEach(origins::add);
-    if (allowLocalhost) {
+   if (allowLocalhost) {
       origins.add("http://localhost:*");
       origins.add("http://127.0.0.1:*");
+      origins.add("https://*.ngrok-free.dev");
+      origins.add("https://*.ngrok-free.app");
     }
     configuration.setAllowedOriginPatterns(origins);
     configuration.setAllowedMethods(
