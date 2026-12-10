@@ -1,6 +1,9 @@
 package br.com.conectaPro.config;
 
 import br.com.conectaPro.security.StompAuthChannelInterceptor;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -28,15 +31,31 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
   @Value("${websocket.heartbeat-ms:15000}")
   private long heartbeatMs;
 
+  @Value("${app.cors.allowed-origins:}")
+  private String extraOrigins;
+
+  @Value("${app.cors.allow-localhost:true}")
+  private boolean allowLocalhost;
+
   @Override
   public void registerStompEndpoints(StompEndpointRegistry registry) {
+    List<String> origins = new ArrayList<>();
     String front =
         frontendUrl.endsWith("/")
             ? frontendUrl.substring(0, frontendUrl.length() - 1)
             : frontendUrl;
-    registry
-        .addEndpoint("/ws")
-        .setAllowedOriginPatterns(front, "http://localhost:*", "http://127.0.0.1:*");
+    origins.add(front);
+    Arrays.stream(extraOrigins.split(","))
+        .map(String::trim)
+        .filter(o -> !o.isEmpty())
+        .forEach(origins::add);
+    if (allowLocalhost) {
+      origins.add("http://localhost:*");
+      origins.add("http://127.0.0.1:*");
+      origins.add("https://*.ngrok-free.dev");
+      origins.add("https://*.ngrok-free.app");
+    }
+    registry.addEndpoint("/ws").setAllowedOriginPatterns(origins.toArray(new String[0]));
   }
 
   @Override
